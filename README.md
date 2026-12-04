@@ -2,6 +2,14 @@
 
 A collection of agent skills for various tasks.
 
+## License
+
+This distribution is licensed under either the [MIT License](LICENSE-MIT) or
+the [Apache License, Version 2.0](LICENSE-APACHE), at your option
+(`MIT OR Apache-2.0`). Retain the applicable license and copyright notices when
+redistributing the repository or individual packages. Third-party material may
+carry its own notices and terms.
+
 ## Skills
 
 | Skill | Purpose |

@@ -16,3 +16,8 @@ Proposed scripts and workflows are treated as untrusted code. They are not run
 with publication credentials or private fixtures. Public tests use public inputs;
 passing them does not approve disclosure or establish behavioral effectiveness.
 Include applicable attribution and identify material AI-authored contributions.
+
+Unless you explicitly state otherwise, a contribution intentionally submitted
+for inclusion in this distribution is offered under both the MIT License and
+the Apache License, Version 2.0, at the recipient's option. You must have the
+right to submit it under those terms. Retain any applicable third-party notices.
