@@ -86,12 +86,11 @@ class Packages(unittest.TestCase):
                     self.assertIn(ROOT, resolved.parents)
                     self.assertTrue(resolved.exists(), str(file.relative_to(ROOT)))
 
-    def test_no_private_directories_or_license_files(self):
+    def test_no_private_directories_and_root_licenses_present(self):
         for name in ['development', 'publication', 'public-docs']:
             self.assertFalse((ROOT/name).exists())
-        for file in ROOT.rglob('*'):
-            if '.git' not in file.relative_to(ROOT).parts:
-                self.assertFalse(re.match(r'licen[cs]e(?:[._-]|$)', file.name, re.I))
+        for name in ['LICENSE-MIT', 'LICENSE-APACHE']:
+            self.assertTrue((ROOT/name).is_file(), name)
 
 
 if __name__ == '__main__':
