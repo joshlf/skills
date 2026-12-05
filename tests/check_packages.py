@@ -19,7 +19,9 @@ PACKAGES = {'clear-writing': 'clear-writing', 'commit-message': 'commit-message'
             'authorship_disclosure': 'authorship-disclosure',
             'research-wheel': 'research-wheel',
             'swarm-model-refinement': 'swarm-model-refinement',
-            'architectural-design': 'architectural-design'}
+            'architectural-design': 'architectural-design',
+            'design-falsification': 'design-falsification',
+            'research-design-pipeline': 'research-design-pipeline'}
 
 
 def require(condition, message):

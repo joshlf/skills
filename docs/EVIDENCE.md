@@ -4,7 +4,7 @@ These packages are instruction artifacts, not guarantees that an agent will
 follow them or produce a correct result. Host configuration, model behavior,
 context, tools, and task scope affect outcomes.
 
-Public CI checks the ten standalone packages, any grouped runtime artifacts
+Public CI checks the twelve standalone packages, any grouped runtime artifacts
 present in the release, and supporting local links. Exact source comparison
 separately checks that a selected artifact was not omitted. Those checks do not
 measure writing quality, refinement success, coding reliability, privacy, or skill
@@ -17,6 +17,23 @@ silently transferred to a changed package or combination. A future public
 behavioral report should identify its exact runtime bytes, dependencies, host and
 model conditions, task protocol, outcomes, failures, and uncertainty. Private
 supporting evidence must not be cited as though a public reader can inspect it.
+
+## Maintainer-reported design-falsification and research-design-pipeline checks
+
+The standalone `design-falsification` and `research-design-pipeline` packages
+include optional Python 3.8+ standard-library validators
+(`scripts/verify_contracts.py` and `scripts/pipeline_check.py`) and paired
+`unittest` suites (`scripts/test_verify_contracts.py`, 10 tests;
+`scripts/test_pipeline_check.py`, 8 tests). Maintainer structural checks on
+Linux verified package layout, executable modes, relative link containment,
+Python 3.8 syntax compatibility, all 18 stdlib validator unit tests under
+isolated `python -I -B`, and fail-closed rejection of unknown and
+executable-command fields in declarative `PIPELINE.md` bindings.
+
+These checks establish package structure and validator script behavior under
+their test cases; they do not establish live-host discovery on Codex, Claude
+Code, or Gemini CLI, model adherence to non-vacuity or stage-isolation rules,
+prose quality, or comparative session cost.
 
 ## Maintainer-reported common-corpus qualification
 

@@ -24,5 +24,7 @@ carry its own notices and terms.
 | research-wheel | Build an ever-growing body of research on a topic, using findings to inspire further research. |
 | swarm-model-refinement | Coordinate multi-agent conceptual model refinement using isolated contexts, adversarial falsification, and optional blind holdout confirmation. |
 | architectural-design | Specify system, subsystem, protocol, schema, or framework architectures before implementation by separating target ground from foils, co-designing outcome contracts, probing decision-blocking premises, and projecting timeless specs or RFCs. |
+| design-falsification | Empirically falsify pre-implementation specifications against observable targets using execution-backed probes, negative controls, and canonical verification contracts. |
+| research-design-pipeline | Orchestrate information-isolated baseline research, architectural specification, empirical falsification, and cold-reader readability polish under an optional declarative project binding. |
 | reference-research | Research technical questions and maintain precise reports under a shared report standard and local corpus policy. |
 | corpus-navigate | Find and read original documents from an explicitly selected captured corpus. |
