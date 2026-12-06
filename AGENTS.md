@@ -57,15 +57,16 @@ optionally composing through public interfaces with `model-refinement`,
 `reference-research`, `robust-code`, `reader-oriented-explanation`, and
 `clear-writing` without requiring unselected packages; `design-falsification`
 operates standalone with zero required peer packages, owns
-`verification-contracts/1`, and uses Python 3.8+ standard library for its
-optional `scripts/verify_contracts.py` helper; `research-design-pipeline`
+`verification-contracts/2`, and uses Python 3.8+ standard library for its
+optional `scripts/verify_contracts.py` and `scripts/run_probes.py` helpers;
+`research-design-pipeline`
 requires `architectural-design` and `design-falsification` (failing closed when
 absent), composes through public interfaces with `reference-research` (when a
 corpus binding is supplied) or `research-wheel` (when unbound) plus optional
 `clear-writing`, `reader-oriented-explanation`, and `authorship-disclosure`,
-accepts an optional strictly declarative `PIPELINE.md` binding with zero
-executable command fields, and uses Python 3.8+ standard library for its
-optional `scripts/pipeline_check.py` helper. Installing the twelve standalone
+accepts an optional strictly declarative `PIPELINE.md` (`pipeline-binding/2`)
+binding with zero executable command fields, and uses Python 3.8+ standard
+library for its optional `scripts/pipeline_check.py` helper. Installing the twelve standalone
 packages covers the standalone dependencies. Grouped skills state their own
 additional requirements.
 

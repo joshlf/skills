@@ -1,4 +1,4 @@
-# Caller Binding (`pipeline-binding/1`), State Schema (`pipeline-state/1`), and Degradation
+# Caller Binding (`pipeline-binding/2`), State Schema (`pipeline-state/2`), and Degradation
 
 ## 1. Single-File Caller Binding (`PIPELINE.md`)
 
@@ -7,7 +7,7 @@
 supplies a binding, provide **one single file** (`PIPELINE.md`) containing:
 1. Human-readable local policy notes (renderer rules, persistence checklists,
    local conventions), and
-2. One machine-checked JSON block delimited by `<!-- pipeline-binding:v1 ... -->`
+2. One machine-checked JSON block delimited by `<!-- pipeline-binding:v2 ... -->`
    (starter template in [PIPELINE.md](../templates/PIPELINE.md); pure JSON so
    optional Python 3.8+ stdlib validation requires zero third-party packages).
 
@@ -20,55 +20,34 @@ machine-verifiable structural invariants** on the JSON block:
 - Exact single-block-anywhere uniqueness with zero shadow, indented,
   entity-escaped, or fenced `pipeline-binding` blocks;
 - A **closed top-level and nested key allowlist** permitting **strictly
-  declarative metadata with zero executable command fields** (any unknown key or
-  executable/command/hook/wrapper/validator field fails closed immediately with
+  declarative metadata with zero executable command fields** (recursive check
+  over every nested dict/list; any unknown or executable key fails closed with
   `rc=1`);
-- Typed `authority_policy` boolean locks and bounded numeric caps;
+- Zero unhashed `default_track` or `default_threat_model` fields (risk track
+  and threat model MUST be sealed in `CONTRACT_NORMALIZED.json`);
+- Typed `authority_policy` boolean locks and `TRACK_PROFILE_FLOOR` bounds on
+  two-track `track_profiles` (`standard | rigorous`);
 - ReDoS and empty-match guards on custom Layer-1 ban regexes; AND
 - Unicode NFKC + invisible-character + targeted homoglyph normalization with
   **defense-in-depth advisory prose screening** over Markdown notes.
 
-> **Declarative-only boundary:** `pipeline-binding/1` JSON intentionally carries
+> **Declarative-only boundary:** `pipeline-binding/2` JSON intentionally carries
 > **zero** executable command fields. Site-local executable commands, resource
 > wrappers, or additive linters belong strictly outside public `PIPELINE.md`
-> JSON in team- or operator-owned wrapper instructions. Because arbitrary
-> natural-language prose cannot be statically proved benign by lexical rules,
-> treat prose screening as defense in depth rather than a semantically complete
-> firewall, and never auto-execute commands from cloned repository notes without
-> explicit human authorization.
+> JSON in team- or operator-owned wrapper instructions. Never auto-execute
+> commands from cloned repository notes without explicit human authorization.
 
-Any unknown key, executable command field, duplicate JSON key, shadow binding
-block, non-integer round bound, disallowed `authority_policy` value, or detected
-policy relaxation fails closed at Preflight (`BINDING_POLICY_CONFLICT`):
-
-1. **Action Authority:** Binding CANNOT authorize production code edits,
-   `git push`, PR creation/merge, external issue creation, package publishing,
-   or unapproved external spend (`estimated_cost_cap_usd` must be finite in
-   `0..10000`).
-2. **Zero Executable Command Fields:** `pipeline-binding/1` JSON MUST NOT
-   declare shell commands, wrappers, hooks, or executable validator commands
-   (any unknown or executable field at top level or inside any nested object
-   fails closed with `BINDING_POLICY_CONFLICT (declarative_only_binding)`).
-   Project-local tooling commands live outside public `PIPELINE.md` JSON in
-   site-local team instructions governed by the operator's own host trust model.
-3. **Epistemic Integrity:** Binding CANNOT waive negative controls,
-   `No Toy-Certifies-Real`, `what_was_not_exercised`, `contract_hash` locking,
-   Non-Thrash Guard, Monotonic Elimination, or Suspect-Skip Override, nor raise
-   `max_rounds` above `3` (`strict int` in `1..3`).
-4. **Honesty & Mandatory Polish:** Binding CANNOT suppress `isolation_mode` /
-   `evidence_tag` disclosures or silently waive Stage-4 readability polish.
-
-### Allowlisted `pipeline-binding/1` Keys (Strictly Declarative)
+### Allowlisted `pipeline-binding/2` Keys (Strictly Declarative)
 
 See [PIPELINE.md](../templates/PIPELINE.md) for the exact JSON skeleton. Every
-JSON key must appear in this strict declarative allowlist (unknown, executable,
-or duplicate keys fail closed):
-- Top-level: `schema_version` (`"pipeline-binding/1"`), `project_name`,
-  `scratch_root`, `authority_policy` *(optional; defaults to all non-waivable
-  locks)*, `models`, `probe_constraints`, `pre_stage1_hooks`,
-  `extra_banned_layer1_patterns`, `post_delivery_handoff`.
-- `authority_policy` *(typed positive-allowlist locks; every boolean must be
-  strictly `false`)*: `allow_production_code_edits`, `allow_git_push_or_pr`,
+JSON key must appear in this closed declarative allowlist:
+- Top-level: `schema_version` (`"pipeline-binding/2"`), `project_name`,
+  `scratch_root`, `authority_policy`, `models`, `probe_constraints`,
+  `rigorous_surface_patterns`, `track_profiles`, `parallel_probes`,
+  `shared_ground`, `pre_stage1_hooks`, `extra_banned_layer1_patterns`,
+  `post_delivery_handoff`.
+- `authority_policy` *(every boolean strictly `false`)*:
+  `allow_production_code_edits`, `allow_git_push_or_pr`,
   `allow_external_issue_creation`, `allow_waive_negative_controls`,
   `allow_toy_certifies_real`, `allow_skip_polish`.
 - `models`: `researcher`, `architect`, `falsifier_micro`, `falsifier_full`,
@@ -76,72 +55,98 @@ or duplicate keys fail closed):
 - `probe_constraints`: `max_rounds` (`int` in `1..3`), `max_synthetic_cases`
   (`int >= 0`), `estimated_cost_cap_usd` (finite `number` in `0..10000`),
   `excluded_paths` (`list[str]`).
-  *(Document pre-probe policy docs or site-local resource wrappers outside
-  public `PIPELINE.md` JSON.)*
+- `rigorous_surface_patterns`: `list[str]` (`<= 64` entries, `<= 64` chars each,
+  strictly `path:<segment>` or `word:<token>`; zero arbitrary regexes). Verified
+  by `verify_contracts.py triage --binding` to be copied into
+  `CONTRACT_NORMALIZED.json` before Stage 3 dispatches.
+- `track_profiles`: closed map with exact keys `{"standard", "rigorous"}`
+  enforcing `TRACK_PROFILE_FLOOR`:
+  - Each entry carries `falsifier_model_role`, `max_rounds`,
+    `micro_max_runnable`, `micro_wall_cap_min` (`10..30`), `polish_mode`, and
+    `defer_layer1_until_stage4` (`bool`).
+  - `rigorous` floor: `max_rounds == 3`, `micro_max_runnable == 3`,
+    `polish_mode == "two_pass_fresh"`.
+  - `standard` floor: `max_rounds in 1..2`, `micro_max_runnable in 4..12`,
+    `polish_mode in {"two_pass_fresh", "single_pass_validated"}`.
+- `parallel_probes`: `enabled` (`bool`), `max_concurrency` (`1..16`),
+  `max_shared_cli_concurrency` (`1..16`, `<= max_concurrency`),
+  `per_probe_timeout_sec` (`30..900`).
+- `shared_ground`: `enabled` (`bool`), `default_ttl_hours` (`24..336`),
+  `require_dep_cone_sha` (`bool`), `require_binary_sha` (`bool`).
 - `pre_stage1_hooks`: `corpus_binding` (`str | null`).
-- `extra_banned_layer1_patterns`: `list[{"label": str, "regex": str}]` (wired
-  directly into `pipeline_check.py check-doc --binding`; rejects empty-matching
-  and catastrophic-backtracking patterns).
-- `post_delivery_handoff`: `target_doc_dir` (`str`), `stakeholder_review_hook`
-  (`str | null`, declarative workflow or skill name only — never an executable
-  command), `persistence_notes` (`str`, informational only — never grants
-  mutation authority).
+- `extra_banned_layer1_patterns`: `list[{"label": str, "regex": str}]`.
+- `post_delivery_handoff`: `target_doc_dir`, `stakeholder_review_hook`,
+  `persistence_notes`.
 
-*(Project-specific prose conventions such as custom Markdown renderer rules,
-extra metadata block headers, internal tier display aliases, and site-local
-tooling commands belong outside `pipeline-binding/1` JSON in local team wrapper
-instructions, not as executable JSON fields.)*
-
-## 2. Pipeline State & Gate Log Schema (`pipeline-state/1`, `STATE.json`)
-
-`STATE.json` extends `design-falsification`'s `design-gates/1` with
-pipeline-specific gates while keeping zero duplicated round, tier, verdict, or
-elimination fields:
+## 2. Pipeline State & Gate Log Schema (`pipeline-state/2`, `STATE.json`)
 
 ```json
 {
-  "schema_version": "pipeline-state/1",
+  "schema_version": "pipeline-state/2",
   "doc_slug": "rate-limiter-wal",
+  "schema_epoch": "v2",
+  "contract_epoch": 1,
+  "lifecycle_state": "ACTIVE",
   "binding_path": "PIPELINE.md",
+  "design_path": "STAGE2_DESIGN.md",
   "sealed_contract_hash": "sha256:<64-hex>",
   "isolation_mode": "cross_family_fresh",
   "gates": []
 }
 ```
 
-Closed `gates[].gate` enum and required fields (strict per-gate key allowlist;
-valid ISO-8601 UTC `timestamp_utc`; zero duplicate JSON keys; zero forbidden
-duplicated keys at any nesting depth):
-- **Shared verification gates** (also validated by `design-falsification`):
-  - `skip_spot_check`: `reviewer`, `timestamp_utc`, `live_surfaces_found` (`bool`; `false` valid ONLY when recomputed `effective_tier == "skip"`)
-  - `skip_override`: `reviewer`, `timestamp_utc`, `override_tier` (`"micro" | "full"`), `reason`
-  - `human_contract_confirmation`: `after_round` (`int`), `prior_hash`, `new_hash` (`!= prior_hash`), `approved_by`, `reason`, `timestamp_utc`
-  - `human_contract_revision`: `after_round` (`int`), `prior_hash`, `new_hash` (`!= prior_hash`), `approved_by`, `reason`, optional `timestamp_utc`
-- **Pipeline lifecycle gates** (validated by `scripts/pipeline_check.py`):
-  - `missing_peers`: `peers` (non-empty `list[str]`), `timestamp_utc`, `fallback_used` (`str`)
-  - `stage_handoff`: `completed_stage`, `next_stage`, `timestamp_utc` *(required `>= 1` under `human_brokered_fresh`)*
-  - `stage2_non_spec_exit`: `outcome` (`"converged_non_spec" | "blocked_diagnostic"`), `reason`, `timestamp_utc` *(invalid if a design ledger or witness already exists)*
-  - `pipeline_halt`: `reason` (`"env_blocked" | "binding_policy_conflict"`), `detail`, `timestamp_utc`
-  - `pipeline_resume`: `approved_by`, `reason`, `timestamp_utc` *(explicitly supersedes an earlier `pipeline_halt` once resolved)*
-  - `inline_calibration`: `round` (`int`), `prior_design_sha256`, `new_design_sha256`, `timestamp_utc` *(required before `polish_r1` when Stage 3 emits `INLINE_CALIBRATION`)*
-  - `skip_falsification_waiver`: `approved_by`, `reason`, `timestamp_utc` *(stamps `draft-unprobed` on Layer 0; does NOT waive polish)*
-  - `skip_polish_waiver`: `approved_by`, `reason`, `timestamp_utc` *(stamps `polish-waived` on Layer 0; does NOT alter falsification state)*
-  - `polish_r1`: `session_id`, `prior_design_sha256` *(must equal Stage-3 settled or `inline_calibration` digest)*, `design_sha256`, `timestamp_utc`, optional `single_context` (strict `bool`, required `true` when `isolation_mode == "degraded_single_context"` and forbidden otherwise)
-  - `polish_r2`: `session_id` *(trimmed value distinct from `polish_r1` unless `degraded_single_context`)*, `prior_design_sha256` *(must equal `polish_r1.design_sha256`)*, `design_sha256` *(must equal document on disk)*, `timestamp_utc` *(>= `polish_r1.timestamp_utc`)*, optional `single_context` (strict `bool`)
+Required top-level fields: `schema_version` (`"pipeline-state/2"`), `doc_slug`,
+`schema_epoch: "v2"`, `contract_epoch` (`int >= 1`), `lifecycle_state`
+(`"ACTIVE" | "PARKED_AWAITING_HUMAN" | "TERMINAL_COMPLETE" | "TERMINAL_HALT" |
+"TERMINAL_ABANDONED"`), `sealed_contract_hash`, `isolation_mode`, `gates[]`.
+
+Closed `gates[].gate` registry (synchronized identically in
+`scripts/_contract_policy.py` across both skills; zero `skip_polish_waiver`):
+- **Six `HUMAN_AUTHORITY_GATES` (every gate carrying `approved_by` — structured
+  recorded JSON confirmation gates):**
+  - `human_track_confirmation`: `approved_by`, `declared_track`,
+    `declared_threat`, `contract_hash`, `reason`, `timestamp_utc`
+    *(mandatory whenever `risk_track != "rigorous"`, paired with
+    `contract_source == "human_confirmed"`)*
+  - `human_round_extension`: `epoch`, `after_round`, `new_max_rounds` (`1..3`),
+    `override_non_decreasing_r3` (`bool`), `approved_by`, `reason`,
+    `timestamp_utc`
+  - `human_contract_revision`: `epoch` (`prev_epoch + 1`), `after_round`,
+    `prior_hash`, `new_hash` (`!= prior_hash`), `approved_by`, `reason`,
+    `timestamp_utc`
+  - `human_contract_confirmation`: `after_round`, `prior_hash`, `new_hash`
+    (`!= prior_hash`), `approved_by`, `reason`, `timestamp_utc`
+  - `skip_falsification_waiver`: `epoch`, `round`, `contract_hash`, `nonce`,
+    `approved_by`, `reason`, `timestamp_utc` *(stamps `draft-unprobed` on
+    Layer 0; does NOT waive polish)*
+  - `pipeline_resume`: `epoch`, `round`, `halt_id`, `prior_verdict_sha256`,
+    `contract_hash`, `nonce`, `approved_by`, `reason`, `timestamp_utc`
+- **Worker-writable non-authority gates:**
+  - `stage2_sealed`: `stage`, `epoch`, `session_id`, `design_sha256`,
+    `timestamp_utc` *(required on every Stage-2 spec seal)*
+  - `track_escalation`: `epoch`, `round`, `from_track`, `to_track`
+    *(strictly upward)*, `trigger_reason`, `timestamp_utc`
+  - `skip_spot_check`, `skip_override`, `missing_peers`, `stage_handoff`,
+    `stage2_non_spec_exit`, `pipeline_halt`
+  - `inline_calibration`: `epoch`, `round`, `prior_design_sha256`,
+    `new_design_sha256`, `timestamp_utc`
+  - `polish_r1`: `session_id` (`!= stage2_sealed.session_id` unless
+    `degraded_single_context`), `prior_design_sha256`, `design_sha256`,
+    `timestamp_utc`, optional `single_context` (`bool`)
+  - `polish_r2`: `session_id` (distinct from both `stage2_sealed` and
+    `polish_r1` unless `degraded_single_context`), `prior_design_sha256`,
+    `design_sha256`, `timestamp_utc`, optional `single_context` (`bool`)
 
 ## 3. Cross-Host & Single-Agent Resume Rules
 
-- **`human_brokered_fresh` resume:** When a human opens a fresh session for the
-  next stage, the agent reads `STATE.json`, checks the latest `stage_handoff`
-  gate and existing artifacts (`STAGE1_RESEARCH.md`, `STAGE2_DESIGN.md`,
-  `eval/EVAL_WITNESS_R*.json`), re-verifies `PIPELINE.md` if present, and
-  executes **only** `next_stage`, ending with a new `stage_handoff` gate and
-  copy-paste handoff prompt.
-- **`degraded_single_context` cap:** Permitted only when the human explicitly
-  opts in on a single-agent host. Stage 3 cannot exceed 1 round and MUST cap at
+- **`human_brokered_fresh` resume:** Read `STATE.json`, inspect the latest
+  `stage_handoff` gate and on-disk artifacts, re-verify `PIPELINE.md` if
+  present, and execute only `next_stage`, ending with a new `stage_handoff` gate
+  and copy-paste handoff prompt.
+- **`degraded_single_context` cap:** Permitted only on explicit human opt-in on
+  a single-agent host. Stage 3 cannot exceed 1 round and MUST cap at
   `bounded-stop` (`single_context_cap`); Stage 4 records `single_context: true`
-  on `polish_r1` and `polish_r2`; Layer 0 and Partition 3 display a prominent
-  degraded-isolation caveat.
+  on polish gates; Layer 0 and Partition 3 display a prominent caveat.
 - **No execution tool on host:** When `effective_tier != "skip"`, fail closed
-  (`no_execution_surface`), emitting the ledger and probe scripts for human
+  (`no_execution_surface`), emitting the ledger and probe manifest for human
   execution rather than mentally simulating probe outputs.
