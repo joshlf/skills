@@ -1,10 +1,11 @@
 # Project Pipeline Binding (`PIPELINE.md`)
 
 Replace placeholder values below to bind `research-design-pipeline` to your
-repository or team workflow. The embedded `pipeline-binding/1` JSON block is
+repository or team workflow. The embedded `pipeline-binding/2` JSON block is
 **strictly declarative metadata with zero executable command fields**; it may
 add declarative constraints and local policy notes, but cannot declare shell
-commands, wrappers, or executable validators, and cannot waive
+commands, wrappers, or executable validators, cannot set unhashed
+`default_track` or `default_threat_model` fields, and cannot waive
 pre-implementation action authority, negative controls, `No Toy-Certifies-Real`,
 contract-hash locking, honesty disclosures, or mandatory readability polish.
 
@@ -23,9 +24,9 @@ contract-hash locking, honesty disclosures, or mandatory readability polish.
   or additive linters outside this declarative JSON block in your team's own
   local operator instructions.
 
-<!-- pipeline-binding:v1
+<!-- pipeline-binding:v2
 {
-  "schema_version": "pipeline-binding/1",
+  "schema_version": "pipeline-binding/2",
   "project_name": "replace-with-project-name",
   "scratch_root": "./.pipeline-work",
   "authority_policy": {
@@ -49,6 +50,41 @@ contract-hash locking, honesty disclosures, or mandatory readability polish.
     "max_synthetic_cases": 20,
     "estimated_cost_cap_usd": 15.0,
     "excluded_paths": []
+  },
+  "rigorous_surface_patterns": [
+    "path:src/security/",
+    "path:src/kernel/",
+    "word:authz"
+  ],
+  "track_profiles": {
+    "standard": {
+      "falsifier_model_role": "falsifier_micro",
+      "max_rounds": 2,
+      "micro_max_runnable": 8,
+      "micro_wall_cap_min": 20,
+      "polish_mode": "two_pass_fresh",
+      "defer_layer1_until_stage4": true
+    },
+    "rigorous": {
+      "falsifier_model_role": "falsifier_full",
+      "max_rounds": 3,
+      "micro_max_runnable": 3,
+      "micro_wall_cap_min": 15,
+      "polish_mode": "two_pass_fresh",
+      "defer_layer1_until_stage4": true
+    }
+  },
+  "parallel_probes": {
+    "enabled": true,
+    "max_concurrency": 6,
+    "max_shared_cli_concurrency": 3,
+    "per_probe_timeout_sec": 300
+  },
+  "shared_ground": {
+    "enabled": true,
+    "default_ttl_hours": 168,
+    "require_dep_cone_sha": true,
+    "require_binary_sha": true
   },
   "pre_stage1_hooks": {
     "corpus_binding": null
